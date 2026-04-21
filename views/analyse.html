@@ -1,32 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Analyse descriptive</title>
-    <style>
-        body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
-        .container { max-width: 800px; margin: auto; background: white; border-radius: 15px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-        h1 { text-align: center; color: #333; }
-        h2 { color: #667eea; border-bottom: 2px solid #667eea; padding-bottom: 8px; margin-top: 20px; }
-        .stat-card { background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 15px 0; border-left: 4px solid #667eea; }
-        .stat-card p { margin: 8px 0; }
-        .positive { color: #28a745; font-weight: bold; }
-        .negative { color: #dc3545; font-weight: bold; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
-        .grid-card { background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: center; }
-        .grid-card h3 { color: #667eea; margin-bottom: 10px; }
-        .grid-card p { font-size: 28px; font-weight: bold; margin: 0; }
-        .nav-links { text-align: center; margin-top: 30px; }
-        .nav-links a { display: inline-block; padding: 10px 20px; background: #f0f0f0; color: #667eea; text-decoration: none; border-radius: 8px; margin: 0 10px; }
-        .nav-links a:hover { background: #667eea; color: white; }
-        .loading { text-align: center; padding: 40px; font-size: 18px; color: #666; }
-    </style>
+    <title>Mon analyse</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
     <div class="container">
-        <h1>📈 Analyse descriptive des données</h1>
-        <div id="loading" class="loading">Chargement des données...</div>
-        <div id="content" style="display:none;"></div>
+        <h1>📈 Mon analyse descriptive</h1>
+        <div id="resultat">Chargement de vos données...</div>
         <div class="nav-links">
             <a href="/">← Formulaire</a>
             <a href="/regression">Régression →</a>
@@ -34,71 +16,114 @@
     </div>
 
     <script>
-        fetch('/api/analyse')
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById('loading').style.display = 'none';
-                
-                if (!data.success) {
-                    document.getElementById('content').innerHTML = `<div class="stat-card" style="color: red;">❌ Erreur: ${data.error}</div>`;
-                    document.getElementById('content').style.display = 'block';
-                    return;
-                }
-                
-                const s = data.stats;
-                
-                const formatCorr = (val) => {
-                    const rounded = val.toFixed(2);
-                    const className = val > 0 ? 'positive' : 'negative';
-                    const sign = val > 0 ? '+' : '';
-                    return `<span class="${className}">${sign}${rounded}</span>`;
-                };
-                
-                const html = `
-                    <div class="grid">
-                        <div class="grid-card">
-                            <h3>📊 Total</h3>
-                            <p>${s.total}</p>
-                        </div>
-                        <div class="grid-card">
-                            <h3>👥 Âge moyen</h3>
-                            <p>${s.age_moyen.toFixed(1)} ans</p>
-                        </div>
-                        <div class="grid-card">
-                            <h3>😴 Sommeil moyen</h3>
-                            <p>${s.sommeil_moyen.toFixed(1)} h</p>
-                        </div>
-                        <div class="grid-card">
-                            <h3>💪 Productivité moyenne</h3>
-                            <p>${s.productivite_moyenne.toFixed(1)}/10</p>
-                        </div>
-                    </div>
-                    
-                    <h2>🔗 Corrélations</h2>
+        const STORAGE_KEY = 'mesDonneesBienetre';
+        
+        function getMesDonnees() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+        
+        function moyenne(arr) {
+            if (arr.length === 0) return 0;
+            return arr.reduce((a, b) => a + b, 0) / arr.length;
+        }
+        
+        function correlation(x, y) {
+            const n = x.length;
+            if (n < 2) return 0;
+            const meanX = moyenne(x);
+            const meanY = moyenne(y);
+            let num = 0, denX = 0, denY = 0;
+            for (let i = 0; i < n; i++) {
+                num += (x[i] - meanX) * (y[i] - meanY);
+                denX += Math.pow(x[i] - meanX, 2);
+                denY += Math.pow(y[i] - meanY, 2);
+            }
+            if (denX === 0 || denY === 0) return 0;
+            return num / Math.sqrt(denX * denY);
+        }
+        
+        function afficherAnalyse() {
+            const donnees = getMesDonnees();
+            
+            if (donnees.length === 0) {
+                document.getElementById('resultat').innerHTML = `
                     <div class="stat-card">
-                        <p><strong>😴 Sommeil ↔ Productivité :</strong> ${formatCorr(s.corr_sommeil)}</p>
-                        <p><strong>😰 Stress ↔ Productivité :</strong> ${formatCorr(s.corr_stress)}</p>
-                        <p><strong>💪 Exercice ↔ Productivité :</strong> ${formatCorr(s.corr_exercice)}</p>
-                        <p><strong>📱 Écran ↔ Productivité :</strong> ${formatCorr(s.corr_ecran)}</p>
-                    </div>
-                    
-                    <h2>📋 Interprétation</h2>
-                    <div class="stat-card">
-                        <p>✅ <strong>Sommeil :</strong> ${s.corr_sommeil > 0.5 ? 'Bonne corrélation positive' : s.corr_sommeil > 0 ? 'Faible corrélation positive' : 'Corrélation négative'}</p>
-                        <p>✅ <strong>Stress :</strong> ${s.corr_stress < -0.7 ? 'Forte corrélation négative (le stress réduit la productivité)' : 'Corrélation modérée'}</p>
-                        <p>✅ <strong>Exercice :</strong> ${s.corr_exercice > 0.5 ? 'Bonne corrélation positive' : s.corr_exercice > 0 ? 'Faible corrélation positive' : 'Corrélation négative'}</p>
-                        <p>✅ <strong>Écran :</strong> ${s.corr_ecran < -0.5 ? 'Corrélation négative (trop d\'écran nuit à la productivité)' : 'Corrélation modérée'}</p>
+                        <p>📭 Aucune donnée trouvée.</p>
+                        <p>👉 <a href="/">Ajoutez vos premières réponses</a> pour voir votre analyse.</p>
                     </div>
                 `;
+                return;
+            }
+            
+            const ages = donnees.map(d => d.age);
+            const sommeils = donnees.map(d => d.sommeil);
+            const productivites = donnees.map(d => d.productivite);
+            const stresses = donnees.map(d => d.stress);
+            const exercices = donnees.map(d => d.exercice);
+            const ecrans = donnees.map(d => d.heures_ecran);
+            
+            const html = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>📊 Total</h3>
+                        <p>${donnees.length} répondant${donnees.length > 1 ? 's' : ''}</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>👥 Âge moyen</h3>
+                        <p>${moyenne(ages).toFixed(1)} ans</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>😴 Sommeil moyen</h3>
+                        <p>${moyenne(sommeils).toFixed(1)} h</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>💪 Productivité moyenne</h3>
+                        <p>${moyenne(productivites).toFixed(1)}/10</p>
+                    </div>
+                </div>
                 
-                document.getElementById('content').innerHTML = html;
-                document.getElementById('content').style.display = 'block';
-            })
-            .catch(error => {
-                document.getElementById('loading').style.display = 'none';
-                document.getElementById('content').innerHTML = `<div class="stat-card" style="color: red;">❌ Erreur de connexion: ${error.message}</div>`;
-                document.getElementById('content').style.display = 'block';
-            });
+                <div class="correlations">
+                    <h2>🔗 Corrélations</h2>
+                    <div class="correlation-grid">
+                        <div class="corr-card">
+                            <span>😴 Sommeil ↔ Productivité :</span>
+                            <strong>${correlation(sommeils, productivites).toFixed(2)}</strong>
+                        </div>
+                        <div class="corr-card">
+                            <span>😰 Stress ↔ Productivité :</span>
+                            <strong>${correlation(stresses, productivites).toFixed(2)}</strong>
+                        </div>
+                        <div class="corr-card">
+                            <span>💪 Exercice ↔ Productivité :</span>
+                            <strong>${correlation(exercices, productivites).toFixed(2)}</strong>
+                        </div>
+                        <div class="corr-card">
+                            <span>📱 Écran ↔ Productivité :</span>
+                            <strong>${correlation(ecrans, productivites).toFixed(2)}</strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-detail">
+                    <h2>📋 Détails de vos ${donnees.length} réponse(s)</h2>
+                    <table style="width:100%; border-collapse:collapse;">
+                        <tr style="background:#667eea; color:white;">
+                            <th>#</th><th>Âge</th><th>Sommeil</th><th>Stress</th><th>Productivité</th>
+                        </tr>
+                        ${donnees.map((d, i) => `
+                            <tr style="border-bottom:1px solid #ddd;">
+                                <td>${i+1}</td><td>${d.age}</td><td>${d.sommeil}h</td><td>${d.stress}/10</td><td>${d.productivite}/10</td>
+                            </tr>
+                        `).join('')}
+                    </table>
+                </div>
+            `;
+            
+            document.getElementById('resultat').innerHTML = html;
+        }
+        
+        afficherAnalyse();
     </script>
 </body>
 </html>

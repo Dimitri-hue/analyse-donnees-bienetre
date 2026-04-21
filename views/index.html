@@ -8,6 +8,7 @@
 <body>
     <div class="container">
         <h1>📊 Enquête Bien-être & Productivité</h1>
+        <p class="subtitle">Vos données sont stockées localement - confidentielles</p>
         
         <div id="message" class="message" style="display:none;"></div>
         
@@ -40,45 +41,76 @@
                 <label>Productivité (1-10) :</label>
                 <input type="number" id="productivite" required min="1" max="10">
             </div>
-            <button type="submit">Envoyer</button>
+            <button type="submit">📝 Envoyer ma réponse</button>
         </form>
         
+        <div style="margin-top: 15px; text-align: center; font-size: 12px; color: #999;">
+            📌 Vos données sont stockées uniquement sur votre navigateur
+        </div>
+        
         <div class="nav-links">
-            <a href="/analyse">Voir analyse</a>
+            <a href="/analyse">📈 Voir mon analyse</a>
+            <a href="/regression">📐 Voir ma régression</a>
+            <button onclick="supprimerMesDonnees()" style="background: #dc3545; margin-top: 10px;">🗑️ Supprimer mes données</button>
         </div>
     </div>
     
     <script>
-        document.getElementById('collecteForm').addEventListener('submit', async (e) => {
+        // Clé pour le stockage local
+        const STORAGE_KEY = 'mesDonneesBienetre';
+        
+        // Charger les données
+        function getMesDonnees() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+        
+        // Sauvegarder les données
+        function sauvegarderDonnees(donnees) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(donnees));
+        }
+        
+        // Ajouter une réponse
+        function ajouterReponse(reponse) {
+            const donnees = getMesDonnees();
+            reponse.id = Date.now();
+            reponse.date_creation = new Date().toISOString();
+            donnees.push(reponse);
+            sauvegarderDonnees(donnees);
+            return donnees;
+        }
+        
+        // Formulaire
+        document.getElementById('collecteForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            const data = {
-                age: document.getElementById('age').value,
-                sommeil: document.getElementById('sommeil').value,
-                qualite_sommeil: document.getElementById('qualite_sommeil').value,
-                heures_ecran: document.getElementById('heures_ecran').value,
-                exercice: document.getElementById('exercice').value,
-                stress: document.getElementById('stress').value,
-                productivite: document.getElementById('productivite').value
+            
+            const reponse = {
+                age: parseInt(document.getElementById('age').value),
+                sommeil: parseFloat(document.getElementById('sommeil').value),
+                qualite_sommeil: parseInt(document.getElementById('qualite_sommeil').value),
+                heures_ecran: parseFloat(document.getElementById('heures_ecran').value),
+                exercice: parseInt(document.getElementById('exercice').value),
+                stress: parseInt(document.getElementById('stress').value),
+                productivite: parseInt(document.getElementById('productivite').value)
             };
-            const response = await fetch('/submit', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            });
-            const result = await response.json();
+            
+            ajouterReponse(reponse);
+            
             const msg = document.getElementById('message');
-            if (result.success) {
-                msg.className = 'message success';
-                msg.textContent = '✅ Données enregistrées !';
-                msg.style.display = 'block';
-                document.getElementById('collecteForm').reset();
-                setTimeout(() => msg.style.display = 'none', 3000);
-            } else {
-                msg.className = 'message error';
-                msg.textContent = '❌ Erreur';
-                msg.style.display = 'block';
-            }
+            msg.className = 'message success';
+            msg.textContent = '✅ Données enregistrées localement !';
+            msg.style.display = 'block';
+            document.getElementById('collecteForm').reset();
+            setTimeout(() => msg.style.display = 'none', 3000);
         });
+        
+        // Supprimer toutes les données
+        window.supprimerMesDonnees = function() {
+            if (confirm('Supprimer TOUTES vos données ? Cette action est irréversible.')) {
+                localStorage.removeItem(STORAGE_KEY);
+                alert('✅ Vos données ont été supprimées');
+            }
+        };
     </script>
 </body>
 </html>
