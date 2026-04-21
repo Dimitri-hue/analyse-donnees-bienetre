@@ -2,8 +2,39 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Mon analyse</title>
+    <title>Mon analyse descriptive</title>
     <link rel="stylesheet" href="/style.css">
+    <style>
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .data-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: bold;
+        }
+        .data-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .data-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        .data-table th:first-child, .data-table td:first-child {
+            text-align: center;
+            width: 50px;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -58,10 +89,44 @@
             
             const ages = donnees.map(d => d.age);
             const sommeils = donnees.map(d => d.sommeil);
-            const productivites = donnees.map(d => d.productivite);
-            const stresses = donnees.map(d => d.stress);
-            const exercices = donnees.map(d => d.exercice);
+            const qualites = donnees.map(d => d.qualite_sommeil);
             const ecrans = donnees.map(d => d.heures_ecran);
+            const exercices = donnees.map(d => d.exercice);
+            const stresses = donnees.map(d => d.stress);
+            const productivites = donnees.map(d => d.productivite);
+            
+            const corrSommeil = correlation(sommeils, productivites);
+            const corrStress = correlation(stresses, productivites);
+            const corrExercice = correlation(exercices, productivites);
+            const corrEcran = correlation(ecrans, productivites);
+            
+            function formatCorr(val) {
+                if (donnees.length < 2) return "⚠️ Ajoutez 2 réponses minimum";
+                return val.toFixed(2);
+            }
+            
+            function getCorrClass(val) {
+                if (donnees.length < 2) return "";
+                if (val > 0.5) return "positive";
+                if (val < -0.5) return "negative";
+                return "";
+            }
+            
+            let tableRows = '';
+            donnees.forEach((d, i) => {
+                tableRows += `
+                    <tr>
+                        <td style="text-align:center;">${i+1}</td>
+                        <td>${d.age} ans</td>
+                        <td>${d.sommeil} h</td>
+                        <td>${d.qualite_sommeil}/10</td>
+                        <td>${d.heures_ecran} h</td>
+                        <td>${d.exercice}/5</td>
+                        <td>${d.stress}/10</td>
+                        <td style="font-weight:bold;">${d.productivite}/10</td>
+                    </tr>
+                `;
+            });
             
             const html = `
                 <div class="stats-grid">
@@ -88,34 +153,42 @@
                     <div class="correlation-grid">
                         <div class="corr-card">
                             <span>😴 Sommeil ↔ Productivité :</span>
-                            <strong>${correlation(sommeils, productivites).toFixed(2)}</strong>
+                            <strong class="${getCorrClass(corrSommeil)}">${formatCorr(corrSommeil)}</strong>
                         </div>
                         <div class="corr-card">
                             <span>😰 Stress ↔ Productivité :</span>
-                            <strong>${correlation(stresses, productivites).toFixed(2)}</strong>
+                            <strong class="${getCorrClass(corrStress)}">${formatCorr(corrStress)}</strong>
                         </div>
                         <div class="corr-card">
                             <span>💪 Exercice ↔ Productivité :</span>
-                            <strong>${correlation(exercices, productivites).toFixed(2)}</strong>
+                            <strong class="${getCorrClass(corrExercice)}">${formatCorr(corrExercice)}</strong>
                         </div>
                         <div class="corr-card">
                             <span>📱 Écran ↔ Productivité :</span>
-                            <strong>${correlation(ecrans, productivites).toFixed(2)}</strong>
+                            <strong class="${getCorrClass(corrEcran)}">${formatCorr(corrEcran)}</strong>
                         </div>
                     </div>
+                    ${donnees.length < 2 ? '<p style="font-size:12px; color:#999; margin-top:10px;">⚠️ Ajoutez au moins 2 réponses pour des corrélations significatives</p>' : ''}
                 </div>
                 
                 <div class="stats-detail">
                     <h2>📋 Détails de vos ${donnees.length} réponse(s)</h2>
-                    <table style="width:100%; border-collapse:collapse;">
-                        <tr style="background:#667eea; color:white;">
-                            <th>#</th><th>Âge</th><th>Sommeil</th><th>Stress</th><th>Productivité</th>
-                        </tr>
-                        ${donnees.map((d, i) => `
-                            <tr style="border-bottom:1px solid #ddd;">
-                                <td>${i+1}</td><td>${d.age}</td><td>${d.sommeil}h</td><td>${d.stress}/10</td><td>${d.productivite}/10</td>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Âge</th>
+                                <th>Sommeil</th>
+                                <th>Qualité</th>
+                                <th>Écran</th>
+                                <th>Sport</th>
+                                <th>Stress</th>
+                                <th>Productivité</th>
                             </tr>
-                        `).join('')}
+                        </thead>
+                        <tbody>
+                            ${tableRows}
+                        </tbody>
                     </table>
                 </div>
             `;
