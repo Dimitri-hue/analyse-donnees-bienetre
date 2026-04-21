@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Enquête Bien-être</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Enquête Bien-être & Productivité</h1>
+        
+        <div id="message" class="message" style="display:none;"></div>
+        
+        <form id="collecteForm">
+            <div class="form-group">
+                <label>Âge :</label>
+                <input type="number" id="age" required min="15" max="100">
+            </div>
+            <div class="form-group">
+                <label>Heures de sommeil :</label>
+                <input type="number" step="0.5" id="sommeil" required min="0" max="24">
+            </div>
+            <div class="form-group">
+                <label>Qualité sommeil (1-10) :</label>
+                <input type="number" id="qualite_sommeil" required min="1" max="10">
+            </div>
+            <div class="form-group">
+                <label>Heures écran / jour :</label>
+                <input type="number" step="0.5" id="heures_ecran" required min="0" max="24">
+            </div>
+            <div class="form-group">
+                <label>Activité physique (1-5) :</label>
+                <input type="number" id="exercice" required min="1" max="5">
+            </div>
+            <div class="form-group">
+                <label>Stress (1-10) :</label>
+                <input type="number" id="stress" required min="1" max="10">
+            </div>
+            <div class="form-group">
+                <label>Productivité (1-10) :</label>
+                <input type="number" id="productivite" required min="1" max="10">
+            </div>
+            <button type="submit">Envoyer</button>
+        </form>
+        
+        <div class="nav-links">
+            <a href="/analyse">Voir analyse</a>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('collecteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                age: document.getElementById('age').value,
+                sommeil: document.getElementById('sommeil').value,
+                qualite_sommeil: document.getElementById('qualite_sommeil').value,
+                heures_ecran: document.getElementById('heures_ecran').value,
+                exercice: document.getElementById('exercice').value,
+                stress: document.getElementById('stress').value,
+                productivite: document.getElementById('productivite').value
+            };
+            const response = await fetch('/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            const msg = document.getElementById('message');
+            if (result.success) {
+                msg.className = 'message success';
+                msg.textContent = '✅ Données enregistrées !';
+                msg.style.display = 'block';
+                document.getElementById('collecteForm').reset();
+                setTimeout(() => msg.style.display = 'none', 3000);
+            } else {
+                msg.className = 'message error';
+                msg.textContent = '❌ Erreur';
+                msg.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

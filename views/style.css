@@ -1,0 +1,145 @@
+/* Ajouts pour la régression et les graphiques */
+
+.chart-container {
+    margin: 30px 0;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.regression-results {
+    margin: 20px 0;
+}
+
+.info-box {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+.info-box code {
+    background: #e9ecef;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+.interpretation-box {
+    background: #e3f2fd;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.interpretation-box ul {
+    margin-left: 20px;
+    margin-top: 10px;
+}
+
+.interpretation-box li {
+    margin: 8px 0;
+}
+
+.prediction-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.prediction-box h3 {
+    color: white;
+    margin-top: 0;
+}
+
+.prediction-form label {
+    color: white;
+    margin-top: 15px;
+}
+
+.prediction-form input {
+    width: 150px;
+    display: inline-block;
+    margin-right: 10px;
+}
+
+.prediction-form button {
+    width: auto;
+    display: inline-block;
+    background: white;
+    color: #667eea;
+    margin-top: 0;
+}
+
+.prediction-form button:hover {
+    background: #f0f0f0;
+    transform: translateY(-2px);
+}
+
+.prediction-resultat {
+    margin-top: 15px;
+}
+
+.qualite-excellente {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.qualite-bonne {
+    color: #17a2b8;
+    font-weight: bold;
+}
+
+.qualite-moyenne {
+    color: #ffc107;
+    font-weight: bold;
+}
+
+.qualite-faible {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.positive {
+    color: #28a745;
+}
+
+.negative {
+    color: #dc3545;
+}
+
+.charts-section {
+    margin: 30px 0;
+}
+
+.stats-detail {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.stats-detail p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .prediction-form input {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .prediction-form button {
+        width: 100%;
+    }
+}
